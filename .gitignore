@@ -9,4 +9,10 @@ wheels/
 # Virtual environments
 .venv
 .env
+onlyVans.egg-info 
 
+.langgraph_checkpoint.*.pckl
+.langgraph_*.pckl
+*.pckl
+output/
+.langgraph_api/
