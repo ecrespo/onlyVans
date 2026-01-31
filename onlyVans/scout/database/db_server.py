@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine, text, Engine
 
 import pandas as pd
-from scout.config import env
+from onlyVans.scout.config import env
 
 
 

@@ -1,5 +1,5 @@
-from scout.graph import Agent
-from scout.prompts import prompts
+from onlyVans.scout.graph import Agent
+from onlyVans.scout.prompts import prompts
 
 
 def main():

@@ -5,8 +5,9 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage, AI
 from langgraph.graph.message import add_messages
 from langgraph.graph import StateGraph, START, END
 from langgraph.prebuilt import ToolNode
-from scout.tools import query_db, generate_visualization
-from scout.prompts import prompts
+from langgraph.checkpoint.memory import MemorySaver
+from onlyVans.scout.tools import query_db, generate_visualization
+from onlyVans.scout.prompts import prompts
 
 
 
@@ -77,7 +78,7 @@ class Agent:
         builder.add_conditional_edges("chatbot", router, ["tools", END])
         builder.add_edge("tools", "chatbot")
 
-        return builder.compile()
+        return builder.compile(checkpointer=MemorySaver())
     
 
     def inspect_graph(self):
@@ -138,12 +139,13 @@ class Agent:
                     args = tool_chunk.get("args", "")
 
                     
-                    if tool_name:
-                        tool_call_str = f"\n\n< TOOL CALL: {tool_name} >\n\n"
+                    # if tool_name:
+                    #     tool_call_str = f"\n\n< TOOL CALL: {tool_name} >\n\n"
 
-                    if args:
-                        tool_call_str = args
-                    yield tool_call_str
+                    # if args:
+                    #     tool_call_str = args
+                    # yield tool_call_str
+                    pass
                 else:
                     yield message_chunk.content
                 continue

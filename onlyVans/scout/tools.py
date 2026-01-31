@@ -1,6 +1,6 @@
 from typing import Annotated
 from sqlalchemy import text
-from scout.database.db_server import session
+from onlyVans.scout.database.db_server import session
 from langchain_core.tools import tool, InjectedToolCallId
 from langchain_core.messages import ToolMessage
 from langgraph.types import Command
