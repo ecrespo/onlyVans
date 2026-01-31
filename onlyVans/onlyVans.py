@@ -26,16 +26,18 @@ class State(rx.State):
     ]
     processing: bool = False
     thread_id: str = str(uuid.uuid4())
+    input_value: str = ""
 
     def handle_submit(self, form_data: dict):
-        user_message = form_data.get("message")
+        user_message = self.input_value
         if not user_message:
             return
         
         # Add user message
         self.messages.append(Message(role="user", content=user_message))
         self.processing = True
-        yield
+        self.input_value = ""
+        yield rx.call_script("document.getElementById('chat-end').scrollIntoView({ behavior: 'smooth' })")
 
         # Initialize agent
         agent = Agent(
@@ -53,7 +55,7 @@ class State(rx.State):
         
         # Add placeholder for assistant response
         self.messages.append(Message(role="assistant", content=""))
-        yield
+        yield rx.call_script("document.getElementById('chat-end').scrollIntoView({ behavior: 'smooth' })")
 
         current_response = ""
         try:
@@ -64,7 +66,7 @@ class State(rx.State):
                 if message_chunk and isinstance(message_chunk, str):
                    current_response += message_chunk
                    self.messages[-1].content = current_response
-                   yield
+                   yield rx.call_script("document.getElementById('chat-end').scrollIntoView({ behavior: 'smooth' })")
             
             # Check for chart in thread state
             thread_state = agent.runnable.get_state(config=config_graph)
@@ -83,7 +85,7 @@ class State(rx.State):
                                 chart_data=chart_fig
                             )
                         )
-                        yield
+                        yield rx.call_script("document.getElementById('chat-end').scrollIntoView({ behavior: 'smooth' })")
                     except json.JSONDecodeError:
                          # Handle invalid JSON silently or log if needed
                          pass
@@ -135,6 +137,7 @@ def chat_row(message: Message) -> rx.Component:
         align_items="end"
     )
 
+
 def index() -> rx.Component:
     return rx.container(
         rx.color_mode.button(position="top-right"),
@@ -143,6 +146,7 @@ def index() -> rx.Component:
             rx.scroll_area(
                 rx.vstack(
                     rx.foreach(State.messages, chat_row),
+                    rx.box(id="chat-end"),
                     width="100%",
                     spacing="4",
                 ),
@@ -160,6 +164,8 @@ def index() -> rx.Component:
                         placeholder="Ask something...",
                         id="message",
                         width="100%",
+                        value=State.input_value,
+                        on_change=State.set_input_value,
                     ),
                     rx.button(
                         rx.cond(State.processing, rx.spinner(), rx.icon("send")),
